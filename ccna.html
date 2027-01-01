@@ -48,7 +48,8 @@ const SETS=[[{"q": "Which statement is a valid reason the OSI reference model wa
 const MARKS_KEY="cs-ccna-marks-v1";
 const ANSWERS_KEY="cs-ccna-answers-v1";
 let marks={}; try{marks=JSON.parse(localStorage.getItem(MARKS_KEY)||"{}")}catch(e){}
-let savedAnswers={}; try{savedAnswers=JSON.parse(localStorage.getItem(ANSWERS_KEY)||"{}")}catch(e){}
+let savedAnswers={}; try{localStorage.removeItem(ANSWERS_KEY)}catch(e){}
+window.addEventListener("pagehide",()=>{ try{localStorage.removeItem(ANSWERS_KEY)}catch(e){} });
 const listEl=document.getElementById("set-list");
 SETS.forEach((s,i)=>{
   const row=document.createElement("div"); row.className="set-row";
@@ -98,7 +99,7 @@ function renderSet(){
 document.getElementById("prev-btn").onclick=()=>{ if(curQ>0){ curQ--; renderSet(); } };
 document.getElementById("next-btn").onclick=()=>{ if(curQ<SETS[curSet].length-1){ curQ++; renderSet(); } };
 document.getElementById("shuffle-btn").onclick=()=>{ order=shuffled(SETS[curSet].length); curQ=0; renderSet(); };
-function back(){ examView.hidden=true; listView.hidden=false; window.scrollTo(0,0); }
+function back(){ delete savedAnswers[curSet]; try{localStorage.setItem(ANSWERS_KEY,JSON.stringify(savedAnswers))}catch(e){} examView.hidden=true; listView.hidden=false; window.scrollTo(0,0); }
 document.getElementById("back-btn").onclick=back;
 </script>
 </body>
