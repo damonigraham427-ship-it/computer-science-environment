@@ -70,7 +70,7 @@ function openSet(i){ curSet=i; order=SETS[i].map((_,k)=>k); renderSet(); }
 function renderSet(){
   const set=SETS[curSet];
   const ans=savedAnswers[curSet]||{};
-  const done=set.filter(q=>ans[k]!==undefined).length, right=set.filter(q=>ans[k]===q.a).length;
+  const done=set.filter((q,idx)=>ans[idx]!==undefined).length, right=set.filter((q,idx)=>ans[idx]===q.a).length;
   document.getElementById("counter").textContent="Set "+(curSet+1)+" \u00b7 Answered "+done+" of "+set.length+" \u00b7 Correct "+right;
   const box=document.getElementById("questions"); box.innerHTML="";
   order.forEach(k=>{
