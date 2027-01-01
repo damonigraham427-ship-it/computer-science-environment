@@ -40,7 +40,7 @@
 <p><button class="back" id="back-btn">&larr; Sets</button> <button class="shuffle" id="shuffle-btn">Shuffle questions</button></p>
 <p class="counter" id="counter"></p>
 <div id="questions"></div>
-<p><button class="back" id="back-btn2">&larr; Sets</button></p>
+<p><button class="back" id="prev-btn">&larr; Prev</button> <button class="back" id="next-btn">Next &rarr;</button></p>
 </main>
 
 <script>
@@ -64,41 +64,42 @@ SETS.forEach((s,i)=>{
   row.append(name,yes,no,start); listEl.appendChild(row);
 });
 const listView=document.getElementById("list-view"), examView=document.getElementById("exam-view");
-let curSet=0, order=[];
+let curSet=0, order=[], curQ=0;
 function shuffled(n){ const a=[...Array(n).keys()]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function openSet(i){ curSet=i; order=SETS[i].map((_,k)=>k); renderSet(); }
+function openSet(i){ curSet=i; order=SETS[i].map((_,k)=>k); curQ=0; renderSet(); }
 function renderSet(){
   const set=SETS[curSet];
   const ans=savedAnswers[curSet]||{};
   const done=set.filter((q,idx)=>ans[idx]!==undefined).length, right=set.filter((q,idx)=>ans[idx]===q.a).length;
-  document.getElementById("counter").textContent="Set "+(curSet+1)+" \u00b7 Answered "+done+" of "+set.length+" \u00b7 Correct "+right;
+  document.getElementById("counter").textContent="Set "+(curSet+1)+" · Question "+(curQ+1)+" of "+set.length+" · Answered "+done+" of "+set.length+" · Correct "+right;
   const box=document.getElementById("questions"); box.innerHTML="";
-  order.forEach(k=>{
-    const q=set[k];
-    const d=document.createElement("div"); d.className="q";
-    const c=document.createElement("span"); c.className="corner"; c.textContent=q.note;
-    const p=document.createElement("p"); p.textContent=q.q;
-    d.append(c,p);
-    q.c.forEach((choice,ci)=>{
-      const b=document.createElement("button"); b.className="choice"; b.textContent="ABCD"[ci]+". "+choice;
-      if(ans[k]!==undefined){ if(ci===q.a)b.classList.add("right"); else if(ans[k]===ci)b.classList.add("wrong"); }
-      b.onclick=()=>{
-        const a2=savedAnswers[curSet]||{}; a2[k]=ci; savedAnswers[curSet]=a2;
-        localStorage.setItem(ANSWERS_KEY,JSON.stringify(savedAnswers));
-        renderSet();
-      };
-      d.appendChild(b);
-    });
-    const pt=document.createElement("div"); pt.className="point"+(ans[k]!==undefined?" show":""); pt.textContent="Point: "+q.p;
-    d.appendChild(pt);
-    box.appendChild(d);
+  const k=order[curQ], q=set[k];
+  const d=document.createElement("div"); d.className="q";
+  const c=document.createElement("span"); c.className="corner"; c.textContent=q.note;
+  const p=document.createElement("p"); p.textContent=q.q;
+  d.append(c,p);
+  q.c.forEach((choice,ci)=>{
+    const b=document.createElement("button"); b.className="choice"; b.textContent="ABCD"[ci]+". "+choice;
+    if(ans[k]!==undefined){ if(ci===q.a)b.classList.add("right"); else if(ans[k]===ci)b.classList.add("wrong"); }
+    b.onclick=()=>{
+      const a2=savedAnswers[curSet]||{}; a2[k]=ci; savedAnswers[curSet]=a2;
+      localStorage.setItem(ANSWERS_KEY,JSON.stringify(savedAnswers));
+      renderSet();
+    };
+    d.appendChild(b);
   });
+  const pt=document.createElement("div"); pt.className="point"+(ans[k]!==undefined?" show":""); pt.textContent="Point: "+q.p;
+  d.appendChild(pt);
+  box.appendChild(d);
+  document.getElementById("prev-btn").disabled = curQ===0;
+  document.getElementById("next-btn").disabled = curQ===set.length-1;
   listView.hidden=true; examView.hidden=false; window.scrollTo(0,0);
 }
-document.getElementById("shuffle-btn").onclick=()=>{ order=shuffled(SETS[curSet].length); renderSet(); };
+document.getElementById("prev-btn").onclick=()=>{ if(curQ>0){ curQ--; renderSet(); } };
+document.getElementById("next-btn").onclick=()=>{ if(curQ<SETS[curSet].length-1){ curQ++; renderSet(); } };
+document.getElementById("shuffle-btn").onclick=()=>{ order=shuffled(SETS[curSet].length); curQ=0; renderSet(); };
 function back(){ examView.hidden=true; listView.hidden=false; window.scrollTo(0,0); }
 document.getElementById("back-btn").onclick=back;
-document.getElementById("back-btn2").onclick=back;
 </script>
 </body>
 </html>
